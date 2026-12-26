@@ -347,33 +347,27 @@ document.getElementById('f-end').addEventListener('change',syncDurationFromTimes
         return;
       }
 
-      let slots = [];
-      if(bulkRaw){
-        const parsed = parseBulkLines(bulkRaw, start, end);
-        if(parsed.error){
-          showToast('⚠️ ' + parsed.error);
-          return;
-        }
-        slots = parsed.slots;
-        if(!slots.length){
-          showToast('⚠️ لم يتم العثور على مواعيد صالحة');
-          return;
-        }
-      }else{
-        if(!date || !start || !end){
-          showToast('⚠️ أكمل التاريخ والوقت');
-          return;
-        }
-        if(date < YEAR_START || date > YEAR_END){
-          showToast('⚠️ يُسمح فقط بتواريخ سنة 2027');
-          return;
-        }
-        if(start >= end){
-          showToast('⚠️ وقت البداية يجب أن يسبق النهاية');
-          return;
-        }
-        slots = [{ date, start, end }];
-      }
+const slotRows=[...document.querySelectorAll('#slots-box .slot-row')];
+let slots=[];
+if(slotRows.length){
+  for(const r of slotRows){
+    const d=r.querySelector('.slot-date').value;
+    const s=r.querySelector('.slot-start').value;
+    const e=r.querySelector('.slot-end').value;
+    if(!d||d<YEAR_START||d>YEAR_END){showToast('⚠️ تاريخ خارج 2027');return;}
+    if(!s||!e||s>=e){showToast(`⚠️ وقت غير صحيح في ${d}`);return;}
+    slots.push({date:d,start:s,end:e});
+  }
+}else if(bulkRaw){
+  const parsed=parseBulkLines(bulkRaw,start,end);
+  if(parsed.error){showToast('⚠️ '+parsed.error);return;}
+  slots=parsed.slots;
+}else{
+  if(!date||!start||!end){showToast('⚠️ أكمل التاريخ والوقت');return;}
+  if(date<YEAR_START||date>YEAR_END){showToast('⚠️ يُسمح فقط بتواريخ 2027');return;}
+  if(start>=end){showToast('⚠️ وقت البداية يجب أن يسبق النهاية');return;}
+  slots=[{date,start,end}];
+}
 
       const conflicts = slots.filter(s => findConflict(s.date, s.start, s.end, null));
       if(conflicts.length){
