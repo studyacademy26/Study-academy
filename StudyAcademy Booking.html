@@ -289,7 +289,45 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
       }
       return { slots };
     }
+function toMin(t){ const [h,m]=t.split(':').map(Number); return h*60+m; }
+function toHHMM(mins){
+  mins=((mins%1440)+1440)%1440;
+  return String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
+}
+function applyDurationToEnd(){
+  const dur=document.getElementById('f-dur').value;
+  if(dur==='custom') return;
+  const start=document.getElementById('f-start').value;
+  if(!start) return;
+  document.getElementById('f-end').value=toHHMM(toMin(start)+Number(dur));
+}
+function syncDurationFromTimes(){
+  const s=document.getElementById('f-start').value, e=document.getElementById('f-end').value;
+  if(!s||!e) return;
+  const diff=toMin(e)-toMin(s);
+  const sel=document.getElementById('f-dur');
+  const match=[...sel.options].find(o=>Number(o.value)===diff);
+  sel.value=match?match.value:'custom';
+}
+function addSlotRow(d='',s='',e=''){
+  const box=document.getElementById('slots-box');
+  const defDate=d||document.getElementById('f-date').value||YEAR_START;
+  const defStart=s||document.getElementById('f-start').value||'09:00';
+  const defEnd=e||document.getElementById('f-end').value||'11:00';
+  const row=document.createElement('div');
+  row.className='slot-row';
+  row.innerHTML=`
+    <input type="date" class="slot-date" value="${defDate}" min="${YEAR_START}" max="${YEAR_END}">
+    <input type="time" class="slot-start" value="${defStart}">
+    <input type="time" class="slot-end" value="${defEnd}">
+    <button type="button" class="btn-mini btn-del" onclick="this.parentElement.remove()">✕</button>
+  `;
+  box.appendChild(row);
+}
+function clearSlots(){ document.getElementById('slots-box').innerHTML=''; }
 
+document.getElementById('f-start').addEventListener('change',applyDurationToEnd);
+document.getElementById('f-end').addEventListener('change',syncDurationFromTimes);
     function addBooking(){
       const date = document.getElementById('f-date').value;
       const start = document.getElementById('f-start').value;
