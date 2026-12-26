@@ -108,13 +108,13 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
 </div>
 
 <section class="card" id="rooms-section" style="display:none">
-  <div class="card-title">🚪 الغرف المغلقة (أوقات الحجز فقط)</div>
+  <div class="card-title">🚪 الغرف المغلقة (شخص واحد — بالساعة)</div>
   <div class="form-grid">
     <div class="fg" style="grid-column:1 / -1">
       <label>اختر الغرفة</label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <button type="button" class="btn active" id="rm-btn-1" onclick="selectRoom('room1')">🚪 غرفة 1</button>
-        <button type="button" class="btn" id="rm-btn-2" onclick="selectRoom('room2')">🚪 غرفة 2</button>
+        <button type="button" class="btn active" id="rm-btn-1" onclick="selectRoom('room1')" style="border:2px solid var(--accent,#2563eb)">🚪 غرفة 1</button>
+        <button type="button" class="btn" id="rm-btn-2" onclick="selectRoom('room2')" style="border:2px solid transparent">🚪 غرفة 2</button>
       </div>
       <select id="rm-room" style="display:none">
         <option value="room1" selected>غرفة 1</option>
@@ -122,11 +122,15 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
       </select>
     </div>
     <div class="fg">
+      <label>اسم الشخص</label>
+      <input type="text" id="rm-person" placeholder="اسم المستفيد">
+    </div>
+    <div class="fg">
       <label>التاريخ</label>
       <input type="date" id="rm-date" min="2027-01-01" max="2027-12-31" onchange="renderRoomsList()">
     </div>
     <div class="fg">
-      <label>البداية</label>
+      <label>وقت البدء</label>
       <input type="time" id="rm-start" value="09:00" onchange="syncRoomEnd()">
     </div>
     <div class="fg">
@@ -134,7 +138,7 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
       <input type="number" id="rm-hours" value="1" min="0.5" max="16" step="0.5" oninput="syncRoomEnd()">
     </div>
     <div class="fg">
-      <label>النهاية</label>
+      <label>وقت النهاية</label>
       <input type="time" id="rm-end" value="10:00">
     </div>
   </div>
@@ -150,6 +154,7 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
       <div id="rooms-list-2"></div>
     </div>
   </div>
+</section>
 </section>
     <div class="grid-2">
       <section class="card">
