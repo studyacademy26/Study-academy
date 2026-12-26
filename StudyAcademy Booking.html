@@ -226,6 +226,7 @@ if('serviceWorker' in navigator){
       <div class="fg"><label>📞 رقم التواصل (اختياري)</label><input type="text" id="f-phone" placeholder="مثال: 0991234567"></div>
       <div class="fg"><label>⏱️ المدة</label><input type="text" id="f-dur" readonly placeholder="—" style="background:#f8fafc;font-weight:700;color:#0f2744"></div>
       <div class="fg" style="grid-column:1/-1"><label>📝 ملاحظات (اختياري)</label><input type="text" id="f-notes" placeholder="مثال: بدهم بروجكتر / دفعوا نص المبلغ"></div>
+      <div class="fg" style="grid-column:1/-1"><label>🗓️ مواعيد متعددة (اختياري — سطر لكل موعد)</label><textarea id="f-dates" rows="3" placeholder="2027-01-05&#10;2027-01-10 09:00 11:00"></textarea></div>
     </div>
     <button class="btn-add" onclick="addBooking()">✅ إضافة الحجز وتحديث الجدول</button>
     <div class="conflict-msg" id="conflict-msg"></div>
@@ -415,31 +416,7 @@ function updateDur(prefix){
   document.getElementById(prefix+'-dur').value=durText(s,e);
 }
 
-function addBooking(){
-  const date=document.getElementById('f-date').value;
-  const start=document.getElementById('f-start').value;
-  const end=document.getElementById('f-end').value;
-  const client=document.getElementById('f-client').value.trim();
-  const type=document.getElementById('f-type').value;
-  const phone=document.getElementById('f-phone').value.trim();
-  const notes=document.getElementById('f-notes').value.trim();
-  if(!date||!start||!end||!client){showToast('⚠️ يرجى تعبئة التاريخ والأوقات واسم العميل');return}
-  if(start>=end){showToast('⚠️ وقت النهاية يجب أن يكون بعد البداية');return}
-  const cm=document.getElementById('conflict-msg');
-  const clash=findConflict(date,start,end,null);
-  if(clash){
-    cm.textContent=`⚠️ تعارض! يوجد حجز في نفس اليوم (${clash.client}) من ${fmtT(clash.start)} إلى ${fmtT(clash.end)}`;
-    cm.classList.add('show');
-    if(!confirm('يوجد تعارض مع حجز آخر بنفس الوقت. هل تريد الإضافة على أي حال؟')) return;
-  } else { cm.classList.remove('show'); }
-  const id=nextId++;
-  bookingsRef.child(id).set({id,date,start,end,client,type,phone,notes});
-  document.getElementById('f-client').value='';
-  document.getElementById('f-phone').value='';
-  document.getElementById('f-notes').value='';
-  cm.classList.remove('show');
-  showToast('✅ تم إضافة الحجز!');
-}
+<div class="fg" style="grid-column:1/-1"><label>🗓️ مواعيد متعددة (اختياري — سطر لكل موعد)</label><textarea id="f-dates" rows="3" placeholder="2027-01-05&#10;2027-01-10 09:00 11:00"></textarea></div>
 
 function delBooking(id){
   if(!confirm('هل تريد حذف هذا الحجز؟')) return;
