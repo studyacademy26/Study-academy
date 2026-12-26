@@ -552,6 +552,46 @@ if(slotRows.length){
       console.error(err);
       showToast('⚠️ خطأ في الاتصال بقاعدة البيانات');
     });
+    const roomsRef = firebase.database().ref('room_bookings_2027');
+
+function switchMode(mode){
+  const isRooms = mode === 'rooms';
+  document.getElementById('rooms-section').style.display = isRooms ? 'block' : 'none';
+  document.getElementById('tab-rooms').classList.toggle('active', isRooms);
+  document.getElementById('tab-main').classList.toggle('active', !isRooms);
+  const grid = document.querySelector('.grid-2');
+  if(grid) grid.style.display = isRooms ? 'none' : '';
+}
+
+function syncRoomEnd(){
+  const start = document.getElementById('rm-start').value;
+  const hrs = parseFloat(document.getElementById('rm-hours').value);
+  if(!start || isNaN(hrs) || hrs <= 0) return;
+  document.getElementById('rm-end').value = toHHMM(toMin(start) + Math.round(hrs * 60));
+}
+
+function addRoomBooking(){
+  const room = document.getElementById('rm-room').value;
+  const client = document.getElementById('rm-client').value.trim();
+  const date = document.getElementById('rm-date').value;
+  const start = document.getElementById('rm-start').value;
+  const end = document.getElementById('rm-end').value;
+  if(!client || !date || !start || !end){ showToast('⚠️ أكمل بيانات الغرفة'); return; }
+  if(start >= end){ showToast('⚠️ وقت النهاية يجب أن يكون بعد البداية'); return; }
+
+  roomsRef.orderByChild('date').equalTo(date).once('value', snap=>{
+    let conflict = false;
+    snap.forEach(child=>{
+      const v = child.val();
+      if(v.room === room && start < v.end && end > v.start) conflict = true;
+    });
+    if(conflict){ showToast('⚠️ الغرفة محجوزة في هذا الوقت'); return; }
+    const id = roomsRef.push().key;
+    roomsRef.child(id).set({ room, client, date, start, end, status: 'confirmed' });
+    document.getElementById('rm-client').value = '';
+    showToast('✅ تم حجز الغرفة');
+  });
+}
   </script>
 </body>
 </html>
