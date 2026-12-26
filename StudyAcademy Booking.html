@@ -579,29 +579,57 @@ function syncRoomEnd(){
   if(!start || isNaN(hrs) || hrs <= 0) return;
   document.getElementById('rm-end').value = toHHMM(toMin(start) + Math.round(hrs * 60));
 }
-
 function addRoomBooking(){
   const room = document.getElementById('rm-room').value;
-  const client = document.getElementById('rm-client').value.trim();
   const date = document.getElementById('rm-date').value;
   const start = document.getElementById('rm-start').value;
   const end = document.getElementById('rm-end').value;
-  if(!client || !date || !start || !end){ showToast('⚠️ أكمل بيانات الغرفة'); return; }
-  if(start >= end){ showToast('⚠️ وقت النهاية يجب أن يكون بعد البداية'); return; }
+  if(!date || !start || !end){ showToast('⚠️ حدد التاريخ والوقت'); return; }
+  if(toMin(end) <= toMin(start)){ showToast('⚠️ النهاية لازم تكون بعد البداية'); return; }
 
-  roomsRef.orderByChild('date').equalTo(date).once('value', snap=>{
-    let conflict = false;
-    snap.forEach(child=>{
-      const v = child.val();
-      if(v.room === room && start < v.end && end > v.start) conflict = true;
-    });
-    if(conflict){ showToast('⚠️ الغرفة محجوزة في هذا الوقت'); return; }
-    const id = roomsRef.push().key;
-    roomsRef.child(id).set({ room, client, date, start, end, status: 'confirmed' });
-    document.getElementById('rm-client').value = '';
-    showToast('✅ تم حجز الغرفة');
+  const conflict = roomBookings.some(v =>
+    v.room === room && v.date === date && toMin(start) < toMin(v.end) && toMin(end) > toMin(v.start)
+  );
+  if(conflict){ showToast('⚠️ في حجز متعارض بنفس الوقت'); return; }
+
+  const id = roomsRef.push().key;
+  roomsRef.child(id).set({ id, room, date, start, end });
+  showToast('✅ تم تثبيت الوقت');
+}
+
+function delRoomBooking(id){
+  roomsRef.child(id).remove();
+}
+
+function renderRoomsList(){
+  const selectedDate = document.getElementById('rm-date')?.value || '';
+  ['room1', 'room2'].forEach((roomKey, idx) => {
+    const box = document.getElementById(idx === 0 ? 'rooms-list-1' : 'rooms-list-2');
+    if(!box) return;
+
+    const list = roomBookings
+      .filter(v => v.room === roomKey && (!selectedDate || v.date === selectedDate))
+      .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+
+    if(!list.length){
+      box.innerHTML = '<div style="color:var(--muted);font-size:13px">فاضية</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(v => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:13px">
+        <span><b>${v.date}</b> — ${v.start} إلى ${v.end}</span>
+        <button type="button" class="btn" style="padding:2px 8px" onclick="delRoomBooking('${v.id}')">✕</button>
+      </div>
+    `).join('');
   });
 }
+
+roomsRef.on('value', snap => {
+  const val = snap.val();
+  roomBookings = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
+  renderRoomsList();
+});
   </script>
 </body>
 </html>
