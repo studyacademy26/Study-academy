@@ -416,7 +416,67 @@ function updateDur(prefix){
   document.getElementById(prefix+'-dur').value=durText(s,e);
 }
 
-<div class="fg" style="grid-column:1/-1"><label>🗓️ مواعيد متعددة (اختياري — سطر لكل موعد)</label><textarea id="f-dates" rows="3" placeholder="2027-01-05&#10;2027-01-10 09:00 11:00"></textarea></div>
+function addBooking(){
+  const date=document.getElementById('f-date').value;
+  const start=document.getElementById('f-start').value;
+  const end=document.getElementById('f-end').value;
+  const client=document.getElementById('f-client').value.trim();
+  const type=document.getElementById('f-type').value;
+  const phone=document.getElementById('f-phone').value.trim();
+  const notes=document.getElementById('f-notes').value.trim();
+  const bulkRaw=(document.getElementById('f-dates')?.value||'').trim();
+  const cm=document.getElementById('conflict-msg');
+  cm.classList.remove('show');
+  cm.textContent='';
+
+  if(!client){showToast('⚠️ أدخل اسم العميل');return;}
+
+  let slots=[];
+  if(bulkRaw){
+    const lines=bulkRaw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+    for(const line of lines){
+      const parts=line.split(/[\s|،,]+/).filter(Boolean);
+      const d=parts[0];
+      const s=parts[1]||start;
+      const e=parts[2]||end;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!s||!e){
+        showToast(`⚠️ صيغة غير صحيحة في السطر: ${line}`);
+        return;
+      }
+      if(s>=e){
+        showToast(`⚠️ وقت البداية يجب أن يسبق النهاية في: ${d}`);
+        return;
+      }
+      slots.push({date:d,start:s,end:e});
+    }
+  }else{
+    if(!date||!start||!end){showToast('⚠️ أكمل التاريخ والوقت');return;}
+    if(start>=end){showToast('⚠️ وقت البداية يجب أن يسبق النهاية');return;}
+    slots=[{date,start,end}];
+  }
+
+  const conflicts=slots.filter(s=>findConflict(s.date,s.start,s.end,null));
+  if(conflicts.length){
+    cm.textContent=`⚠️ يوجد تعارض في ${conflicts.length} موعد (أولها ${conflicts[0].date}). هل تريد الإضافة على أي حال؟`;
+    cm.classList.add('show');
+    if(!confirm('يوجد تعارض في بعض المواعيد. هل تريد الإضافة على أي حال؟'))return;
+  }
+
+  let added=0;
+  for(const s of slots){
+    const id=nextId++;
+    const rec={id,date:s.date,start:s.start,end:s.end,client,type,phone,notes,status:'confirmed'};
+    bookings.push(rec);
+    bookingsRef.child(id).set(rec);
+    added++;
+  }
+
+  document.getElementById('f-client').value='';
+  document.getElementById('f-phone').value='';
+  document.getElementById('f-notes').value='';
+  if(document.getElementById('f-dates'))document.getElementById('f-dates').value='';
+  showToast(`✅ تمت إضافة ${added} حجز بنجاح`);
+}
 
 function delBooking(id){
   if(!confirm('هل تريد حذف هذا الحجز؟')) return;
