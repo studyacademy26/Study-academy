@@ -435,7 +435,7 @@ function addBooking(){
   if(bulkRaw){
     const lines=bulkRaw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
     for(const line of lines){
-      const parts=line.split(/[\s|،,]+/).filter(Boolean);
+const parts = line.split(/[\s|،,]+/).filter(Boolean);
       const d=parts[0];
       const s=parts[1]||start;
       const e=parts[2]||end;
