@@ -435,7 +435,7 @@ function addBooking(){
   if(bulkRaw){
     const lines=bulkRaw.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
     for(const line of lines){
-const parts = line.split(/[\s|،,]+/).filter(Boolean);
+const parts=line.split(/[\s|،,]+/).filter(Boolean);
       const d=parts[0];
       const s=parts[1]||start;
       const e=parts[2]||end;
@@ -465,7 +465,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !s || !e) {
   let added=0;
   for(const s of slots){
     const id=nextId++;
-    const rec={id,date:s.date,start:s.start,end:s.end,client,type,phone,notes,status:'confirmed'};
+const rec={id,date:s.date,start:s.start,end:s.end,client,type,phone,notes,status:'confirmed'};
     bookings.push(rec);
     bookingsRef.child(id).set(rec);
     added++;
@@ -474,7 +474,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !s || !e) {
   document.getElementById('f-client').value='';
   document.getElementById('f-phone').value='';
   document.getElementById('f-notes').value='';
-  if(document.getElementById('f-dates'))document.getElementById('f-dates').value='';
+if(document.getElementById('f-dates'))document.getElementById('f-dates').value='';
   showToast(`✅ تمت إضافة ${added} حجز بنجاح`);
 }
 
