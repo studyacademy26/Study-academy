@@ -335,7 +335,7 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-const bookingsRef = db.ref('bookings');
+const bookingsRef = db.ref('bookings_2027');
 
 // البيانات الأولية — تُرفع لـ Firebase مرة واحدة فقط عند أول تشغيل
 const SEED = [
@@ -813,6 +813,6 @@ function showToast(msg){
 document.getElementById('f-date').value=today();
 updateDur('f');
 // render() يُستدعى تلقائياً عند تحميل البيانات من Firebase
-</script>
+</script>#
 </body>
 </html>
