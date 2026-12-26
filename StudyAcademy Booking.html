@@ -138,6 +138,19 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
             <label>📞 الهاتف (اختياري)</label>
             <input type="text" id="f-phone" placeholder="09xxxxxxxx" />
           </div>
+          <div class="fg">
+  <label>⏱️ المدة (تعدّل النهاية تلقائياً)</label>
+  <div class="dur-row">
+    <select id="f-dur" onchange="applyDurationToEnd()">
+      <option value="60">ساعة 1</option>
+      <option value="90">ساعة ونصف</option>
+      <option value="120" selected>ساعتان</option>
+      <option value="180">3 ساعات</option>
+      <option value="240">4 ساعات</option>
+      <option value="custom">مخصص (من النهاية)</option>
+    </select>
+  </div>
+</div>
           <div class="fg full">
             <label>📝 ملاحظات (اختياري)</label>
             <input type="text" id="f-notes" placeholder="أي تفاصيل إضافية للجلسات" />
