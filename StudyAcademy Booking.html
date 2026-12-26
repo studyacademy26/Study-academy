@@ -635,7 +635,69 @@ roomsRef.on('value', snap => {
   roomBookings = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
   renderRoomsList();
 });
+let activeRoomKey = 'room1';
 
+function selectRoom(roomKey){
+  activeRoomKey = roomKey;
+  const sel = document.getElementById('rm-room');
+  if(sel) sel.value = roomKey;
+
+  const b1 = document.getElementById('rm-btn-1');
+  const b2 = document.getElementById('rm-btn-2');
+  const styles = (btn, isActive) => {
+    if(!btn) return;
+    btn.classList.toggle('active', isActive);
+    btn.style.setProperty('border', isActive ? '2px solid #2563eb' : '1px solid var(--border, #cbd5e1)', 'important');
+    btn.style.setProperty('background', isActive ? '#2563eb' : '#f8fafc', 'important');
+    btn.style.setProperty('color', isActive ? '#ffffff' : '#0f172a', 'important');
+    btn.style.setProperty('font-weight', isActive ? '700' : '500', 'important');
+  };
+  styles(b1, roomKey === 'room1');
+  styles(b2, roomKey === 'room2');
+}
+
+function switchMode(mode){
+  const isRooms = mode === 'rooms';
+  const roomsSec = document.getElementById('rooms-section');
+  if(roomsSec) roomsSec.style.setProperty('display', isRooms ? 'block' : 'none', 'important');
+
+  document.getElementById('tab-rooms')?.classList.toggle('active', isRooms);
+  document.getElementById('tab-main')?.classList.toggle('active', !isRooms);
+
+  const mainGrid = roomsSec ? roomsSec.nextElementSibling : null;
+  if(mainGrid) mainGrid.style.setProperty('display', isRooms ? 'none' : '', 'important');
+
+  const mainCards = document.querySelectorAll('body > .container > .card:not(#rooms-section), #app > .card:not(#rooms-section)');
+  mainCards.forEach(el => el.style.setProperty('display', isRooms ? 'none' : '', 'important'));
+
+  if(isRooms){
+    selectRoom(activeRoomKey || 'room1');
+    renderRoomsList();
+  }
+}
+
+function addRoomBooking(){
+  const room = activeRoomKey || document.getElementById('rm-room')?.value || 'room1';
+  const person = (document.getElementById('rm-person')?.value || '').trim();
+  const date = document.getElementById('rm-date').value;
+  const start = document.getElementById('rm-start').value;
+  const end = document.getElementById('rm-end').value;
+
+  if(!person || !date || !start || !end){ showToast('⚠️ أدخل الاسم والتاريخ والوقت'); return; }
+  if(toMin(end) <= toMin(start)){ showToast('⚠️ وقت النهاية لازم يكون بعد البدء'); return; }
+
+  const conflict = roomBookings.some(v =>
+    v.room === room && v.date === date && toMin(start) < toMin(v.end) && toMin(end) > toMin(v.start)
+  );
+  if(conflict){ showToast('⚠️ في حجز متعارض بنفس الوقت'); return; }
+
+  const id = roomsRef.push().key;
+  roomsRef.child(id).set({ id, room, person, date, start, end });
+  document.getElementById('rm-person').value = '';
+  showToast('✅ تم تثبيت الحجز');
+}
+
+switchMode('main');
 switchMode('main');
   </script>
 </body>
