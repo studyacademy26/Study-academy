@@ -690,66 +690,100 @@ function renderRoomsList(){
   });
 }
 
-roomsRef.on('value', snap => {
-  const val = snap.val();
-  roomBookings = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
-  renderRoomsList();
-});
+let roomBookings = [];
 let activeRoomKey = 'room1';
+let roomsFilterMode = 'day';
 
 function selectRoom(roomKey){
-  activeRoomKey = roomKey;
+  activeRoomKey = roomKey === 'room2' ? 'room2' : 'room1';
   const sel = document.getElementById('rm-room');
-  if(sel) sel.value = roomKey;
+  if(sel) sel.value = activeRoomKey;
 
-  const b1 = document.getElementById('rm-btn-1');
-  const b2 = document.getElementById('rm-btn-2');
-  const styles = (btn, isActive) => {
-    if(!btn) return;
-    btn.classList.toggle('active', isActive);
-    btn.style.setProperty('border', isActive ? '2px solid #2563eb' : '1px solid var(--border, #cbd5e1)', 'important');
-    btn.style.setProperty('background', isActive ? '#2563eb' : '#f8fafc', 'important');
-    btn.style.setProperty('color', isActive ? '#ffffff' : '#0f172a', 'important');
-    btn.style.setProperty('font-weight', isActive ? '700' : '500', 'important');
-  };
-  styles(b1, roomKey === 'room1');
-  styles(b2, roomKey === 'room2');
+  document.getElementById('rm-btn-1')?.classList.toggle('active', activeRoomKey === 'room1');
+  document.getElementById('rm-btn-2')?.classList.toggle('active', activeRoomKey === 'room2');
+
+  const statusEl = document.getElementById('rm-status-text');
+  if(statusEl){
+    statusEl.innerHTML = `الغرفة المحددة: <b>${activeRoomKey === 'room1' ? 'غرفة 1' : 'غرفة 2'}</b>`;
+  }
 }
 
 function switchMode(mode){
   const isRooms = mode === 'rooms';
   const roomsSec = document.getElementById('rooms-section');
-  if(roomsSec) roomsSec.style.setProperty('display', isRooms ? 'block' : 'none', 'important');
+  if(roomsSec) roomsSec.classList.toggle('is-hidden', !isRooms);
 
   document.getElementById('tab-rooms')?.classList.toggle('active', isRooms);
   document.getElementById('tab-main')?.classList.toggle('active', !isRooms);
 
-  const mainGrid = roomsSec ? roomsSec.nextElementSibling : null;
-  if(mainGrid) mainGrid.style.setProperty('display', isRooms ? 'none' : '', 'important');
-
-  const mainCards = document.querySelectorAll('body > .container > .card:not(#rooms-section), #app > .card:not(#rooms-section)');
-  mainCards.forEach(el => el.style.setProperty('display', isRooms ? 'none' : '', 'important'));
+  document.querySelectorAll('body > .container > .card:not(#rooms-section), #app > .card:not(#rooms-section), #rooms-section ~ .grid-2')
+    .forEach(el => el.classList.toggle('is-hidden', isRooms));
 
   if(isRooms){
-    selectRoom(activeRoomKey || 'room1');
+    selectRoom(activeRoomKey);
     renderRoomsList();
   }
 }
 
+function pad2(n){ return String(n).padStart(2, '0'); }
+function minsToHHMM(mins){
+  mins = ((mins % 1440) + 1440) % 1440;
+  return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60);
+}
+
+function setRoomHours(hrs){
+  const hrsInput = document.getElementById('rm-hours');
+  if(hrsInput) hrsInput.value = hrs;
+  syncRoomEnd();
+}
+
+function setRoomDateToday(){
+  const dateInput = document.getElementById('rm-date');
+  if(dateInput){
+    dateInput.value = '2027-01-01';
+    renderRoomsList();
+  }
+}
+
+function setRoomsFilter(mode){
+  roomsFilterMode = mode === 'all' ? 'all' : 'day';
+  document.getElementById('rm-filter-day')?.classList.toggle('active', roomsFilterMode === 'day');
+  document.getElementById('rm-filter-all')?.classList.toggle('active', roomsFilterMode === 'all');
+  renderRoomsList();
+}
+
+function syncRoomEnd(){
+  const start = document.getElementById('rm-start')?.value;
+  const hrs = parseFloat(document.getElementById('rm-hours')?.value);
+  if(!start || isNaN(hrs) || hrs <= 0) return;
+  const endMins = toMin(start) + Math.round(hrs * 60);
+  const endEl = document.getElementById('rm-end');
+  if(endEl) endEl.value = minsToHHMM(endMins);
+}
+
 function addRoomBooking(){
-  const room = activeRoomKey || document.getElementById('rm-room')?.value || 'room1';
+  const room = activeRoomKey;
   const person = (document.getElementById('rm-person')?.value || '').trim();
-  const date = document.getElementById('rm-date').value;
-  const start = document.getElementById('rm-start').value;
-  const end = document.getElementById('rm-end').value;
+  const date = document.getElementById('rm-date')?.value || '';
+  const start = document.getElementById('rm-start')?.value || '';
+  const end = document.getElementById('rm-end')?.value || '';
 
-  if(!person || !date || !start || !end){ showToast('⚠️ أدخل الاسم والتاريخ والوقت'); return; }
-  if(toMin(end) <= toMin(start)){ showToast('⚠️ وقت النهاية لازم يكون بعد البدء'); return; }
+  if(!person || !date || !start || !end){
+    showToast('⚠️ أدخل الاسم والتاريخ والوقت');
+    return;
+  }
+  if(toMin(end) <= toMin(start)){
+    showToast('⚠️ وقت النهاية لازم يكون بعد البدء');
+    return;
+  }
 
-  const conflict = roomBookings.some(v =>
+  const conflict = roomBookings.find(v =>
     v.room === room && v.date === date && toMin(start) < toMin(v.end) && toMin(end) > toMin(v.start)
   );
-  if(conflict){ showToast('⚠️ في حجز متعارض بنفس الوقت'); return; }
+  if(conflict){
+    showToast(`⚠️ تعارض مع (${conflict.person || 'حجز'}) من ${conflict.start} إلى ${conflict.end}`);
+    return;
+  }
 
   const id = roomsRef.push().key;
   roomsRef.child(id).set({ id, room, person, date, start, end });
@@ -757,7 +791,63 @@ function addRoomBooking(){
   showToast('✅ تم تثبيت الحجز');
 }
 
-switchMode('main');
+function delRoomBooking(id, label){
+  if(!confirm(`تأكيد حذف الحجز${label ? ` (${label})` : ''}؟`)) return;
+  roomsRef.child(id).remove();
+  showToast('🗑️ تم حذف الحجز');
+}
+
+function renderRoomsList(){
+  const selectedDate = document.getElementById('rm-date')?.value || '';
+
+  const dayCount1 = roomBookings.filter(v => v.room === 'room1' && (!selectedDate || v.date === selectedDate)).length;
+  const dayCount2 = roomBookings.filter(v => v.room === 'room2' && (!selectedDate || v.date === selectedDate)).length;
+
+  const b1 = document.getElementById('rm-badge-1');
+  const b2 = document.getElementById('rm-badge-2');
+  if(b1) b1.textContent = String(dayCount1);
+  if(b2) b2.textContent = String(dayCount2);
+
+  const countsEl = document.getElementById('rm-counts-text');
+  if(countsEl){
+    countsEl.textContent = `${selectedDate || 'الكل'} — غرفة 1: ${dayCount1} | غرفة 2: ${dayCount2}`;
+  }
+
+  ['room1', 'room2'].forEach((roomKey, idx) => {
+    const box = document.getElementById(idx === 0 ? 'rooms-list-1' : 'rooms-list-2');
+    if(!box) return;
+
+    const list = roomBookings
+      .filter(v => v.room === roomKey && (roomsFilterMode === 'all' || !selectedDate || v.date === selectedDate))
+      .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+
+    if(!list.length){
+      box.innerHTML = '<div style="color:var(--muted);font-size:13px">متاحة — لا توجد حجوزات</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(v => {
+      const safeLabel = `${v.date} ${v.start}-${v.end}`;
+      return `
+        <div class="room-item-card">
+          <div>
+            <b>${v.date}</b> — ${v.start} إلى ${v.end}
+            ${v.person ? `<span class="room-badge">${v.person}</span>` : ''}
+          </div>
+          <button type="button" class="btn" style="padding:3px 9px" onclick="delRoomBooking('${v.id}', '${safeLabel}')">✕</button>
+        </div>
+      `;
+    }).join('');
+  });
+}
+
+roomsRef.on('value', snap => {
+  const val = snap.val();
+  roomBookings = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
+  renderRoomsList();
+});
+
+selectRoom('room1');
 switchMode('main');
   </script>
 </body>
