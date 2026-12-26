@@ -78,6 +78,35 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
 
     .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(90px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:700;opacity:0;transition:.25s;z-index:1000}
     .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+    .is-hidden { display: none !important; }
+.rooms-status-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  justify-content: space-between; padding: 10px 12px; margin-bottom: 12px;
+  border: 1px solid var(--border); border-radius: 10px; background: #f8fafc; font-size: 13px;
+}
+.room-pick-btn {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px; border-radius: 10px; border: 2px solid var(--border);
+  background: #fff; color: #0f172a; font-weight: 600; cursor: pointer;
+}
+.room-pick-btn.active {
+  border-color: #2563eb; background: #2563eb; color: #fff;
+}
+.quick-hours { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.quick-hours button { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+.rooms-filter-row {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  justify-content: space-between; margin: 14px 0 10px;
+}
+.room-item-card {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px;
+  margin-bottom: 8px; font-size: 13px; background: #fff;
+}
+.room-badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  background: #eff6ff; color: #1d4ed8; font-weight: 600;
+}
   </style>
 </head>
 <body>
