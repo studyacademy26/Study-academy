@@ -108,38 +108,48 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
 </div>
 
 <section class="card" id="rooms-section" style="display:none">
-  <div class="card-title">🚪 حجز غرفة مغلقة (شخص واحد — بالساعة)</div>
+  <div class="card-title">🚪 الغرف المغلقة (أوقات الحجز فقط)</div>
   <div class="form-grid">
-    <div class="fg">
-      <label>الغرفة</label>
-      <select id="rm-room">
-        <option value="room1">الغرفة المغلقة 1</option>
-        <option value="room2">الغرفة المغلقة 2</option>
+    <div class="fg" style="grid-column:1 / -1">
+      <label>اختر الغرفة</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button type="button" class="btn active" id="rm-btn-1" onclick="selectRoom('room1')">🚪 غرفة 1</button>
+        <button type="button" class="btn" id="rm-btn-2" onclick="selectRoom('room2')">🚪 غرفة 2</button>
+      </div>
+      <select id="rm-room" style="display:none">
+        <option value="room1" selected>غرفة 1</option>
+        <option value="room2">غرفة 2</option>
       </select>
     </div>
     <div class="fg">
-      <label>اسم المستفيد</label>
-      <input type="text" id="rm-client" placeholder="الاسم">
-    </div>
-    <div class="fg">
       <label>التاريخ</label>
-      <input type="date" id="rm-date" min="2027-01-01" max="2027-12-31">
+      <input type="date" id="rm-date" min="2027-01-01" max="2027-12-31" onchange="renderRoomsList()">
     </div>
     <div class="fg">
-      <label>وقت البداية</label>
+      <label>البداية</label>
       <input type="time" id="rm-start" value="09:00" onchange="syncRoomEnd()">
     </div>
     <div class="fg">
-      <label>عدد الساعات</label>
-      <input type="number" id="rm-hours" value="1" min="1" max="12" step="0.5" oninput="syncRoomEnd()">
+      <label>الساعات</label>
+      <input type="number" id="rm-hours" value="1" min="0.5" max="16" step="0.5" oninput="syncRoomEnd()">
     </div>
     <div class="fg">
-      <label>وقت النهاية</label>
+      <label>النهاية</label>
       <input type="time" id="rm-end" value="10:00">
     </div>
   </div>
-  <button type="button" class="btn btn-add" onclick="addRoomBooking()">حفظ حجز الغرفة</button>
-  <div id="rooms-list" style="margin-top:12px"></div>
+  <button type="button" class="btn btn-add" onclick="addRoomBooking()">تثبيت الوقت</button>
+
+  <div class="grid-2" style="margin-top:14px">
+    <div class="card">
+      <div class="card-title">غرفة 1</div>
+      <div id="rooms-list-1"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">غرفة 2</div>
+      <div id="rooms-list-2"></div>
+    </div>
+  </div>
 </section>
     <div class="grid-2">
       <section class="card">
