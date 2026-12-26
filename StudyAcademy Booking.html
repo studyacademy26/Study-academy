@@ -623,7 +623,7 @@ function renderRoomsList(){
 
     box.innerHTML = list.map(v => `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:13px">
-        <span><b>${v.date}</b> — ${v.start} إلى ${v.end}</span>
+        <span><b>${v.date}</b> — ${v.start} إلى ${v.end}${v.person ? ` (${v.person})` : ''}</span>
         <button type="button" class="btn" style="padding:2px 8px" onclick="delRoomBooking('${v.id}')">✕</button>
       </div>
     `).join('');
@@ -635,6 +635,8 @@ roomsRef.on('value', snap => {
   roomBookings = val ? Object.keys(val).map(k => ({ id: k, ...val[k] })) : [];
   renderRoomsList();
 });
+
+switchMode('main');
   </script>
 </body>
 </html>
