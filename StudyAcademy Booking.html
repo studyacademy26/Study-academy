@@ -302,19 +302,19 @@ function toHHMM(mins){
   return String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
 }
 function applyDurationToEnd(){
-  const dur=document.getElementById('f-dur').value;
-  if(dur==='custom') return;
-  const start=document.getElementById('f-start').value;
+  const hrs = parseFloat(document.getElementById('f-dur').value);
+  if(isNaN(hrs) || hrs <= 0) return;
+  const start = document.getElementById('f-start').value;
   if(!start) return;
-  document.getElementById('f-end').value=toHHMM(toMin(start)+Number(dur));
+  document.getElementById('f-end').value = toHHMM(toMin(start) + Math.round(hrs * 60));
 }
 function syncDurationFromTimes(){
-  const s=document.getElementById('f-start').value, e=document.getElementById('f-end').value;
-  if(!s||!e) return;
-  const diff=toMin(e)-toMin(s);
-  const sel=document.getElementById('f-dur');
-  const match=[...sel.options].find(o=>Number(o.value)===diff);
-  sel.value=match?match.value:'custom';
+  const s = document.getElementById('f-start').value, e = document.getElementById('f-end').value;
+  if(!s || !e) return;
+  const diff = toMin(e) - toMin(s);
+  if(diff > 0){
+    document.getElementById('f-dur').value = Number((diff / 60).toFixed(2));
+  }
 }
 function addSlotRow(d='',s='',e=''){
   const box=document.getElementById('slots-box');
