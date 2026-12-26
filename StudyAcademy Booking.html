@@ -620,8 +620,8 @@ function render(){
   const now=today();
   const q=(document.getElementById('search')?.value||'').trim().toLowerCase();
   // من أول الجدول الحالي أو اليوم — حتى نهاية 2026
-  const startD=new Date('2026-05-28');
-  const endD=new Date('2026-12-31');
+const startD=new Date('2027-01-01');
+const endD=new Date('2027-12-31');
 
   const byDay={};
   for(const b of bookings)(byDay[b.date]=byDay[b.date]||[]).push(b);
