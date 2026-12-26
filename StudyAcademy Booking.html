@@ -142,10 +142,20 @@ details.bulk-details summary{cursor:pointer;font-size:12px;font-weight:700;color
             <label>📝 ملاحظات (اختياري)</label>
             <input type="text" id="f-notes" placeholder="أي تفاصيل إضافية للجلسات" />
           </div>
-          <div class="fg full">
-            <label>🗓️ مواعيد متعددة دفعة واحدة (اختياري — سطر لكل موعد)</label>
-            <textarea id="f-dates" placeholder="وقت ثابت لتواريخ مختلفة:&#10;2027-01-05&#10;2027-01-12&#10;&#10;أوقات وتواريخ مختلفة:&#10;2027-01-10 09:00 11:00&#10;2027-01-14 | 14:00 | 16:30"></textarea>
-          </div>
+         <div class="fg full">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+    <label>🗓️ مواعيد متعددة (اختياري — صف لكل موعد)</label>
+    <div style="display:flex;gap:6px">
+      <button type="button" class="btn-mini pri" onclick="addSlotRow()">+ إضافة موعد</button>
+      <button type="button" class="btn-mini" onclick="clearSlots()">مسح الصفوف</button>
+    </div>
+  </div>
+  <div class="slots-box" id="slots-box"></div>
+  <details class="bulk-details">
+    <summary>لصق سريع من نص (اختياري)</summary>
+    <textarea id="f-dates" style="margin-top:8px" placeholder="2027-01-05 09:00 11:00&#10;2027-01-12"></textarea>
+  </details>
+</div>
         </div>
         <button class="btn btn-add" onclick="addBooking()">✅ إضافة الحجز وتحديث الجدول</button>
         <div class="conflict-msg" id="conflict-msg"></div>
